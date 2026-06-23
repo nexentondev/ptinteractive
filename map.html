@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTInteractive - Tactical Flight System</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0d1117; 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #c9d1d9;
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+            user-select: none;
+        }
+        
+        /* Compact Sidebar Layout */
+        #sidebar {
+            width: 290px;
+            background-color: #161b22; 
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.7);
+            z-index: 10;
+            border-right: 1px solid #30363d;
+            gap: 12px;
+            overflow-y: auto;
+        }
+        
+        h2 { 
+            color: #58a6ff; 
+            margin: 0; 
+            font-size: 24px; 
+            text-transform: uppercase; 
+            letter-spacing: 2px;
+            border-bottom: 2px solid #58a6ff;
+            padding-bottom: 8px;
+            text-shadow: 0 0 10px rgba(88, 166, 255, 0.4);
+            font-weight: 800;
+        }
+
+        .section-header {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffffff;
+            background: #21262d;
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #30363d;
+            transition: background 0.2s, border-color 0.2s;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        .section-header:hover {
+            background: #30363d;
+            border-color: #8b949e;
+        }
+        
+        /* Drawer animation profiles */
+        .drawer-wrapper {
+            max-height: 0;
+            overflow-y: auto;
+            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #0d1117;
+            border-radius: 6px;
+        }
+        .drawer-wrapper.open {
+            max-height: 280px; 
+            border: 1px solid #30363d;
+            padding: 2px 0;
+        }
+
+        .category-subheader {
+            background: #161b22;
+            color: #8b949e;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 6px 10px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #21262d;
+        }
+        .airport-item {
+            padding: 6px 14px;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            color: #c9d1d9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .airport-item:hover {
+            background: #58a6ff;
+            color: #0d1117;
+            font-weight: bold;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0d1117; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b949e; }
+
+        .disclaimer-banner {
+            background: rgba(240, 136, 62, 0.08);
+            border: 1px dashed rgba(240, 136, 62, 0.4);
+            color: #f0883e;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            line-height: 1.4;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 0.5px;
+            margin-top: auto; 
+        }
+
+        .changelog-content {
+            padding: 10px;
+            font-size: 11px;
+            line-height: 1.4;
+            color: #8b949e;
+        }
+        .version-tag {
+            color: #58a6ff;
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-family: monospace;
+        }
+        .changelog-content ul { margin: 0; padding-left: 14px; }
+
+        /* Requested background color change (#3b5a7d) */
+        #map-container {
+            flex-grow: 1;
+            position: relative;
+            cursor: grab;
+            background-color: #3b5a7d; 
+        }
+        #map-container:active { cursor: grabbing; }
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Exit Fullscreen Floating UI Button */
+        #exit-fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(22, 27, 34, 0.9);
+            border: 1px solid #30363d;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            display: none; /* Controlled via JS based on fullscreen state */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: background 0.2s;
+        }
+        #exit-fullscreen-btn:hover {
+            background: #30363d;
+            border-color: #58a6ff;
+        }
+
+        .instructions {
+            font-size: 10px;
+            color: #484f58; 
+            line-height: 1.4;
+            border-top: 1px solid #21262d;
+            padding-top: 8px;
+        }
+        .arrow-icon { transition: transform 0.25s; font-size: 10px; color: #8b949e; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <h2>PTInteractive</h2>
+        
+        <div class="section-header" onclick="toggleDrawer('directory-drawer', this)">
+            <span>Airports</span>
+            <span class="arrow-icon" style="transform: rotate(180deg);">▼</span>
+        </div>
+        <div id="directory-drawer" class="drawer-wrapper open"></div>
+
+        <div class="section-header" onclick="toggleDrawer('changelog-drawer', this)">
+            <span>Update log</span>
+            <span class="arrow-icon">▼</span>
+        </div>
+        <div id="changelog-drawer" class="drawer-wrapper">
+            <div class="changelog-content">
+                <div class="version-tag">version 1.0 beta (23/06/2026)</div>
+                <ul>
+                    <li>Released the game</li>
+                    <li>Added 23 airports and locations to the map</li>
+                    <li>Added zooming and panning with your mouse</li>
+                    <li>Added symbols/emojis for airport pins</li>
+                    <li>Made the sidebar lists open and close smoothly</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="disclaimer-banner">
+            I KNOW GRINDAVIK ISN'T UP TO DATE BUT IM TRYING TO FIND A MAP.
+        </div>
+
+        <div class="instructions">
+            <strong>Controls Manual:</strong><br>
+            • Click map to go Fullscreen<br>
+            • Left-Click Drag = Pan Map<br>
+            • Scroll Wheel = Zoom to mouse cursor<br>
+            • Click on an airport pin = Lock target route
+        </div>
+    </div>
+
+    <div id="map-container">
+        <button id="exit-fullscreen-btn" onclick="exitFullscreenMode(event)">Exit Fullscreen</button>
+        <canvas id="mapCanvas"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mapCanvas');
+        const ctx = canvas.getContext('2d');
+        const dirDrawer = document.getElementById('directory-drawer');
+        const mapContainer = document.getElementById('map-container');
+        const exitBtn = document.getElementById('exit-fullscreen-btn');
+
+        const database = [
+            {
+                category: "International Airports",
+                icon: "✈️",
+                items: [
+                    { name: "Greater Rockford Airport", x: 546, y: 645 },
+                    { name: "Tokyo International Airport", x: 497, y: 142 },
+                    { name: "Larnaca Airport", x: 784, y: 759 },
+                    { name: "Izolirani Airport", x: 1005, y: 483 },
+                    { name: "Perth Airport", x: 751, y: 255 }
+                ]
+            },
+            {
+                category: "Secondary Airports",
+                icon: "🛫",
+                items: [
+                    { name: "Grindavik Airport", x: 165, y: 422 },
+                    { name: "Mellor Airport", x: 387, y: 591 },
+                    { name: "Sauthemptona Airport", x: 137, y: 711 },
+                    { name: "Paphos Airport", x: 878, y: 774 },
+                    { name: "Al Najaf Airport", x: 1018, y: 454 },
+                    { name: "Lukla Airport", x: 795, y: 295 },
+                    { name: "Saba Airport", x: 536, y: 23 },
+                    { name: "Saint Barthelemy Airport", x: 637, y: 407 }
+                ]
+            },
+            {
+                category: "Airfields",
+                icon: "🛩️",
+                items: [
+                    { name: "Boltic Airfield", x: 468, y: 620 },
+                    { name: "Skopelos Airfield", x: 820, y: 577 },
+                    { name: "Henstridge Airfield", x: 741, y: 841 }
+                ]
+            },
+            {
+                category: "Airbases / Carriers",
+                icon: "🚀", 
+                items: [
+                    { name: "HMS Carrier", x: 558, y: 602 },
+                    { name: "USS Carrier", x: 430, y: 305 },
+                    { name: "RAF Scampton", x: 923, y: 403 },
+                    { name: "McConnell Airbase", x: 798, y: 837 },
+                    { name: "Airbase Garry", x: 419, y: 680 }
+                ]
+            },
+            {
+                category: "Other",
+                icon: "❓",
+                items: [
+                    { name: "Oil Rig", x: 197, y: 594 }
+                ]
+            }
+        ];
+
+        const allAirports = [];
+        database.forEach(cat => {
+            cat.items.forEach(item => {
+                allAirports.push({ ...item, icon: cat.icon });
+            });
+        });
+
+        const mapImg = new Image();
+        mapImg.src = 'mymap.png'; 
+
+        let cameraOffset = { x: 0, y: 0 };
+        let cameraZoom = 1;
+        let MAX_ZOOM = 8;
+        let MIN_ZOOM = 0.5; 
+        let SCROLL_SENSITIVITY = 0.0015;
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        let dragDistance = 0; // Tracks drag threshold to separate pans from simple clicks
+        
+        let waypoints = [];
+
+        database.forEach(cat => {
+            const group = document.createElement('div');
+            group.style.borderBottom = '1px solid #21262d';
+            
+            const header = document.createElement('div');
+            header.className = 'category-subheader';
+            header.innerHTML = `<span>${cat.icon}</span> <span>${cat.category}</span>`;
+            group.appendChild(header);
+
+            cat.items.forEach(ap => {
+                const div = document.createElement('div');
+                div.className = 'airport-item';
+                div.innerHTML = `<span>${cat.icon}</span> <span>${ap.name}</span>`;
+                div.onclick = () => selectAndCenterAirport(ap);
+                group.appendChild(div);
+            });
+            dirDrawer.appendChild(group);
+        });
+
+        // Toggles independently without closing other open drawers
+        function toggleDrawer(id, headerEl) {
+            const drawer = document.getElementById(id);
+            const arrow = headerEl.querySelector('.arrow-icon');
+            if (drawer.classList.contains('open')) {
+                drawer.classList.remove('open');
+                arrow.style.transform = 'rotate(0deg)';
+            } else {
+                drawer.classList.add('open');
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        mapImg.onload = function() {
+            const imgW = mapImg.naturalWidth || 2000;
+            const imgH = mapImg.naturalHeight || 2000;
+            cameraOffset.x = (canvas.width - imgW) / 2;
+            cameraOffset.y = (canvas.height - imgH) / 2;
+            draw();
+        };
+
+        function resizeCanvas() {
+            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            canvas.width = window.innerWidth - sidebarWidth; 
+            canvas.height = window.innerHeight;
+            draw();
+        }
+
+        function clampOffsets() {
+            const imgW = mapImg.naturalWidth || 2000;
+            const imgH = mapImg.naturalHeight || 2000;
+            const currentMapWidth = imgW * cameraZoom;
+            const currentMapHeight = imgH * cameraZoom;
+            const keepVisiblePadding = 150; 
+
+            if (cameraOffset.x > canvas.width - keepVisiblePadding) cameraOffset.x = canvas.width - keepVisiblePadding;
+            if (cameraOffset.x < keepVisiblePadding - currentMapWidth) cameraOffset.x = keepVisiblePadding - currentMapWidth;
+            if (cameraOffset.y > canvas.height - keepVisiblePadding) cameraOffset.y = canvas.height - keepVisiblePadding;
+            if (cameraOffset.y < keepVisiblePadding - currentMapHeight) cameraOffset.y = keepVisiblePadding - currentMapHeight;
+        }
+
+        function draw() {
+            clampOffsets(); 
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            ctx.save();
+            
+            ctx.translate(cameraOffset.x, cameraOffset.y);
+            ctx.scale(cameraZoom, cameraZoom);
+
+            if (mapImg.complete && mapImg.naturalWidth > 0) {
+                ctx.drawImage(mapImg, 0, 0);
+            } else {
+                ctx.fillStyle = "rgba(255,255,255,0.03)";
+                ctx.fillRect(0,0, 1500, 1500);
+                ctx.fillStyle = "#8b949e";
+                ctx.font = "13px monospace";
+                ctx.fillText("[Workspace Active - Awaiting 'mymap.png']", 30, 60);
+            }
+
+            allAirports.forEach(ap => {
+                let symbolSize = Math.max(14 / cameraZoom, 11);
+                if (symbolSize > 24) symbolSize = 24; 
+
+                ctx.beginPath();
+                ctx.arc(ap.x, ap.y, (symbolSize * 0.8), 0, 2 * Math.PI);
+                ctx.fillStyle = "rgba(13, 17, 23, 0.75)";
+                ctx.strokeStyle = '#58a6ff';
+                ctx.lineWidth = 1.5 / cameraZoom;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = `${symbolSize}px sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(ap.icon, ap.x, ap.y);
+            });
+
+            waypoints.forEach(wp => {
+                let targetSize = Math.max(18 / cameraZoom, 14);
+                ctx.font = `${targetSize}px sans-serif`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("🎯", wp.x, wp.y);
+            });
+
+            ctx.restore();
+        }
+
+        function selectAndCenterAirport(ap) {
+            cameraZoom = 2.5; 
+            cameraOffset.x = (canvas.width / 2) - (ap.x * cameraZoom);
+            cameraOffset.y = (canvas.height / 2) - (ap.y * cameraZoom);
+
+            waypoints = [{ x: ap.x, y: ap.y }];
+            draw();
+        }
+
+        function screenToWorld(screenX, screenY) {
+            return {
+                x: (screenX - cameraOffset.x) / cameraZoom,
+                y: (screenY - cameraOffset.y) / cameraZoom
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            dragDistance = 0;
+            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            dragStart.x = e.clientX - sidebarWidth - cameraOffset.x;
+            dragStart.y = e.clientY - cameraOffset.y;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            const screenX = e.clientX - sidebarWidth;
+            const screenY = e.clientY;
+
+            if (isDragging) {
+                cameraOffset.x = screenX - dragStart.x;
+                cameraOffset.y = screenY - dragStart.y;
+                dragDistance += Math.abs(e.movementX) + Math.abs(e.movementY);
+                clampOffsets();
+                dragStart.x = screenX - cameraOffset.x;
+                dragStart.y = screenY - cameraOffset.y;
+                draw();
+            }
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        // Handles node clicks and automatic fullscreen mode transitions
+        canvas.addEventListener('click', (e) => {
+            // If the user was just dragging/panning the map, don't trigger click events
+            if (dragDistance > 6) return;
+
+            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            const screenX = e.clientX - sidebarWidth;
+            const screenY = e.clientY;
+            const worldCoords = screenToWorld(screenX, screenY);
+
+            // Check if user clicked an airport pin node
+            for(let i=0; i < allAirports.length; i++) {
+                let dist = Math.hypot(worldCoords.x - allAirports[i].x, worldCoords.y - allAirports[i].y);
+                if(dist < 18 / cameraZoom) { 
+                    waypoints = [{ x: allAirports[i].x, y: allAirports[i].y }];
+                    draw();
+                    break;
+                }
+            }
+
+            // Go fullscreen automatically if not active already
+            if (!document.fullscreenElement) {
+                mapContainer.requestFullscreen().catch(err => {
+                    console.log("Error handling fullscreen activation:", err);
+                });
+            }
+        });
+
+        // Monitors fullscreen change status alerts to scale views dynamically
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                exitBtn.style.display = 'block';
+            } else {
+                exitBtn.style.display = 'none';
+            }
+            resizeCanvas();
+        });
+
+        function exitFullscreenMode(e) {
+            e.stopPropagation(); // Prevents re-triggering fullscreen loop from immediate canvas background click
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            }
+        }
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            const screenX = e.clientX - sidebarWidth;
+            const screenY = e.clientY;
+            
+            const worldTarget = screenToWorld(screenX, screenY);
+            const zoomFactor = 1 - e.deltaY * SCROLL_SENSITIVITY;
+            
+            cameraZoom = Math.min(Math.max(cameraZoom * zoomFactor, MIN_ZOOM), MAX_ZOOM);
+            cameraOffset.x = screenX - worldTarget.x * cameraZoom;
+            cameraOffset.y = screenY - worldTarget.y * cameraZoom;
+            
+            draw();
+        }, { passive: false });
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    </script>
+</body>
+</html>
