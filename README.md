@@ -1,29 +1,65 @@
-# PTInteractive
+# PTInteractive ✈️
 
-Welcome to my little passion project, PTInteractive, An interactive PTFS map which lets you interact and see the map of PTFS in an interactive way!
+Welcome to **PTInteractive**! This is an interactive map tracking engine built specifically for PTFS (Pilot Training Flight Simulator). It allows you to visualize, search, and navigate the game's flight sectors right from your browser or local machine. 
 
-I know it might not have a lot, and might be a little outdated, but it will have updates, this is just the start! Don't worry!
+While it started as a small passion project, it has officially graduated from beta to **v1.0** with a completely overhauled multi-theme system, custom rendering controls, and an advanced flight planning suite!
 
 ---
 
-## 🚀 How to Install My Interactive Map
+## 🚀 Core Features (v1.0 Release)
 
-Follow these simple steps to get the map running on your computer:
+* **Tactical Flight Planner Engine:** Multi-destination route plotting with real-time vector path tracing and commercial-to-military airspace transition warnings.
+* **Target Subsystem Search:** Instantly query the entire database by facility name or 4-letter ICAO tracking codes.
+* **Deep Customization Profiles:**
+    * **Graphics Control:** Toggle hardware optimization loops, throttle frame rates (30 FPS vs Dynamic RAF), and scale map sizing dimensions with automated location re-pinning.
+    * **UI Formatting:** Seamlessly scale interface sizes, switch display text formats (ICAO Code, Name, or Both), and toggle specific sidebar sub-modules.
+* **Unified Multi-Theme Array:** Toggle instantly between Dark Profile, High-Contrast Light Profile, and Blue Tactical configurations.
+* **Smooth Cinematic Camera:** Experience fluid "Google Earth style" camera transitions and mouse-centered scaling vectors.
 
-1. **Find the Release:** Go to the **Releases** tab on the right side of this GitHub page and pick the latest version (it doesn't strictly have to be the newest, but it's recommended!).
-2. **Download:** Download the provided `.zip` file to your computer.
-3. **Extract:** Extract the ZIP file. Create a new folder on your computer, rename it to `map`, and place the extracted files inside it.
-4. **Launch:** Open your newly created folder in any file explorer. Look for the Python launcher or the file that says **"Application"** next to the modification date, and double-click it to run.
-5. **Go Fullscreen:** Congrats, you have finished the tutorial! **Important Note:** Make sure you click the map to go fullscreen right away, or else the UI layout might get bugged.
+---
+
+## 🖥️ How to Run the Map
+
+You can access the tactical workspace environment through two distinct methods:
+
+### Method A: Instant Web Deployment (Recommended)
+Simply navigate to your live GitHub Pages URL deployment address to load the interface instantly inside any web browser:
+`https://<your-username>.github.io/<your-repo-name>/map.html`
+
+### Method B: Local Offline Execution
+1.  **Download:** Head over to the **Releases** tab on the right side of this repository page and grab the latest `.zip` package.
+2.  **Extract:** Extract the contents of the ZIP folder into a clean directory named `map` on your local system. Ensure your primary structural asset file (`mymap.png`) resides in the same directory path.
+3.  **Launch:** Double-click `map.html` (or your Python local environment launcher wrapper) to boot the tactical workspace.
+4.  **Maximize Workspace:** Left-click anywhere on the blank workspace grid to trigger localized display parameters immediately to avoid interface placement bugs.
 
 ---
 
 ## 🎮 Controls Manual
 
-Once you have the map open, use these controls to navigate around:
+* **Left-Click Workspace Grid:** Request native fullscreen viewport rendering mode instantly.
+* **Left-Click + Mouse Drag:** Fluidly pan your camera viewport across coordinate grids.
+* **Scroll Wheel:** Precision zoom targeted directly at your mouse cursor vector point.
+* **Click on Airport Pins:** Instantly register and add that facility directly into your active Flight Planner queue.
+* **Exit Fullscreen Button:** Positioned in the upper-right corner whenever you need to release desktop mouse capture controls.
 
-* **Click Anywhere on Map:** Instantly toggles Fullscreen Mode (highly recommended!).
-* **Left-Click + Drag:** Move and pan around the map viewport.
-* **Scroll Wheel:** Zoom smoothly in and out right where your mouse cursor is pointing.
-* **Click an Airport Pin:** Automatically lock onto that specific target location.
-* **Exit Fullscreen Button:** Located in the top-right corner whenever you need to close out of fullscreen mode.
+---
+
+## 🗺️ Planned Roadmap
+
+The system infrastructure is built to scale. Here are the modules targeted for future deployment cycles:
+
+* [ ] **Modern Era Map overhaul transition adjustments**
+* [ ] **Integrated Aircraft Performance Database records**
+* [ ] **Local repository update check detector system**
+* [ ] **Internal client-side file program auto-updater configuration**
+* [ ] **Graphical environmental upgrades**
+* [ ] **Discord server operational integrations**
+* [ ] *In-game tracking sync interface mechanics (Probably Never)*
+* [ ] *ATC24 Data Feed integration structural arrays (Probably Never)*
+* [ ] *Multiplayer session server connectivity loops (Probably Never)*
+* [ ] *Mobile layout platform configuration ports (Probably Never)*
+* [ ] *Roblox engine network data pipeline integration (Probably Never)*
+
+---
+
+*Disclaimer: I know Grindavik isn't up to date on the map image asset right now, but I am actively sourcing a crisp update file configuration patch!*
