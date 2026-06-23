@@ -3,118 +3,273 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PTInteractive - Tactical Flight System</title>
+    <title>PTInteractive - Tactical Flight System v1.0</title>
     <style>
+        :root {
+            /* Theme profiles restricted strictly to Black, White, and Blue text/elements */
+            --bg-color: #0d1117; 
+            --sidebar-bg: #161b22; 
+            --border-color: #30363d;
+            --text-color: #ffffff;
+            --accent-color: #58a6ff;
+            --header-bg: #21262d;
+            --card-bg: #0d1117;
+            --input-bg: #21262d;
+            --shadow: rgba(0,0,0,0.7);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f6f8fa; 
+            --sidebar-bg: #ffffff; 
+            --border-color: #d0d7de;
+            --text-color: #000000;
+            --accent-color: #0052cc;
+            --header-bg: #f3f4f6;
+            --card-bg: #f6f8fa;
+            --input-bg: #ffffff;
+            --shadow: rgba(0,0,0,0.1);
+        }
+
+        [data-theme="blue"] {
+            --bg-color: #001122; 
+            --sidebar-bg: #002244; 
+            --border-color: #003366;
+            --text-color: #ffffff;
+            --accent-color: #3399ff;
+            --header-bg: #002d5a;
+            --card-bg: #001122;
+            --input-bg: #002d5a;
+            --shadow: rgba(0,0,0,0.5);
+        }
+
         body {
             margin: 0;
             padding: 0;
-            background-color: #0d1117; 
+            background-color: var(--bg-color); 
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            color: #c9d1d9;
+            color: var(--text-color);
             overflow: hidden;
             display: flex;
             height: 100vh;
             user-select: none;
+            transition: background-color 0.2s, color 0.2s;
         }
         
-        /* Compact Sidebar Layout */
         #sidebar {
-            width: 290px;
-            background-color: #161b22; 
+            width: 310px;
+            background-color: var(--sidebar-bg); 
             padding: 20px;
             display: flex;
             flex-direction: column;
-            box-shadow: 5px 0 25px rgba(0,0,0,0.7);
+            box-shadow: 5px 0 25px var(--shadow);
             z-index: 10;
-            border-right: 1px solid #30363d;
+            border-right: 1px solid var(--border-color);
             gap: 12px;
             overflow-y: auto;
+            transition: width 0.2s, background-color 0.2s, border-color 0.2s;
         }
         
         h2 { 
-            color: #58a6ff; 
+            color: var(--accent-color); 
             margin: 0; 
             font-size: 24px; 
             text-transform: uppercase; 
             letter-spacing: 2px;
-            border-bottom: 2px solid #58a6ff;
+            border-bottom: 2px solid var(--accent-color);
             padding-bottom: 8px;
-            text-shadow: 0 0 10px rgba(88, 166, 255, 0.4);
             font-weight: 800;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-color);
+            font-size: 13px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .search-bar:focus {
+            border-color: var(--accent-color);
         }
 
         .section-header {
             font-size: 12px;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: #ffffff;
-            background: #21262d;
+            color: var(--text-color);
+            background: var(--header-bg);
             padding: 10px 12px;
             border-radius: 6px;
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border: 1px solid #30363d;
-            transition: background 0.2s, border-color 0.2s;
+            border: 1px solid var(--border-color);
             font-weight: 600;
             margin-top: 5px;
         }
         .section-header:hover {
-            background: #30363d;
-            border-color: #8b949e;
+            background: var(--border-color);
         }
         
-        /* Drawer animation profiles */
         .drawer-wrapper {
             max-height: 0;
             overflow-y: auto;
-            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-            background: #0d1117;
+            transition: max-height 0.3s ease-out;
+            background: var(--card-bg);
             border-radius: 6px;
         }
         .drawer-wrapper.open {
-            max-height: 280px; 
-            border: 1px solid #30363d;
+            max-height: 320px; 
+            border: 1px solid var(--border-color);
             padding: 2px 0;
         }
 
         .category-subheader {
-            background: #161b22;
-            color: #8b949e;
+            background: var(--sidebar-bg);
+            color: var(--text-color);
+            opacity: 0.7;
             font-size: 10px;
             font-weight: bold;
             text-transform: uppercase;
             padding: 6px 10px;
             letter-spacing: 0.5px;
-            border-bottom: 1px solid #21262d;
+            border-bottom: 1px solid var(--border-color);
         }
         .airport-item {
-            padding: 6px 14px;
+            padding: 8px 14px;
             font-size: 11px;
             cursor: pointer;
-            transition: all 0.15s ease;
-            color: #c9d1d9;
+            color: var(--text-color);
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
         }
         .airport-item:hover {
-            background: #58a6ff;
-            color: #0d1117;
+            background: var(--accent-color);
+            color: #000000;
             font-weight: bold;
+        }
+
+        .add-wp-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            font-size: 10px;
+            padding: 2px 6px;
+            cursor: pointer;
+        }
+        .airport-item:hover .add-wp-btn {
+            border-color: #000000;
+            color: #000000;
+        }
+
+        /* Flight Planner Layout Components */
+        .fp-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px;
+        }
+        .fp-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--header-bg);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            border: 1px solid var(--border-color);
+        }
+        .fp-remove {
+            cursor: pointer;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .planner-warning {
+            background: var(--header-bg);
+            border: 1px dashed var(--accent-color);
+            color: var(--text-color);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        /* Settings System Management Layouts */
+        .settings-category-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            padding: 6px 8px 2px 8px;
+            border-bottom: 1px dashed var(--border-color);
+            margin-bottom: 4px;
+        }
+        .settings-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 8px;
+            font-size: 11px;
+        }
+        .settings-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .settings-select {
+            background: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 4px;
+            border-radius: 4px;
+            outline: none;
+            max-width: 140px;
+        }
+        .settings-checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        /* Planned Updates List Components */
+        .planned-list {
+            margin: 0;
+            padding: 10px 14px;
+            font-size: 11px;
+            line-height: 1.5;
+            list-style-type: square;
+        }
+        .planned-list li {
+            margin-bottom: 4px;
         }
 
         /* Custom Scrollbars */
         ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #0d1117; }
-        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #8b949e; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-color); }
 
         .disclaimer-banner {
-            background: rgba(240, 136, 62, 0.08);
-            border: 1px dashed rgba(240, 136, 62, 0.4);
-            color: #f0883e;
+            background: var(--header-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
             padding: 10px;
             border-radius: 6px;
             font-size: 10px;
@@ -122,24 +277,8 @@
             font-weight: bold;
             text-align: center;
             letter-spacing: 0.5px;
-            margin-top: auto; 
         }
 
-        .changelog-content {
-            padding: 10px;
-            font-size: 11px;
-            line-height: 1.4;
-            color: #8b949e;
-        }
-        .version-tag {
-            color: #58a6ff;
-            font-weight: bold;
-            margin-bottom: 4px;
-            font-family: monospace;
-        }
-        .changelog-content ul { margin: 0; padding-left: 14px; }
-
-        /* Requested background color change (#3b5a7d) */
         #map-container {
             flex-grow: 1;
             position: relative;
@@ -155,37 +294,78 @@
             height: 100%;
         }
 
-        /* Exit Fullscreen Floating UI Button */
+        /* Overlays & Floating UI Components */
         #exit-fullscreen-btn {
             position: absolute;
             top: 20px;
             right: 20px;
-            background: rgba(22, 27, 34, 0.9);
-            border: 1px solid #30363d;
-            color: #ffffff;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
             padding: 10px 16px;
             border-radius: 6px;
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
             z-index: 100;
-            display: none; /* Controlled via JS based on fullscreen state */
-            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-            transition: background 0.2s;
+            display: none;
+            box-shadow: 0 4px 15px var(--shadow);
         }
         #exit-fullscreen-btn:hover {
-            background: #30363d;
-            border-color: #58a6ff;
+            border-color: var(--accent-color);
+        }
+
+        #changelog-popup-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 90;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        #changelog-window {
+            position: absolute;
+            bottom: 60px;
+            right: 20px;
+            width: 300px;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            box-shadow: 0 10px 30px var(--shadow);
+            z-index: 95;
+            display: none;
+            color: var(--text-color);
+        }
+        .changelog-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--accent-color);
         }
 
         .instructions {
             font-size: 10px;
-            color: #484f58; 
+            color: var(--text-color);
+            opacity: 0.6;
             line-height: 1.4;
-            border-top: 1px solid #21262d;
+            border-top: 1px solid var(--border-color);
             padding-top: 8px;
+            margin-top: auto;
         }
-        .arrow-icon { transition: transform 0.25s; font-size: 10px; color: #8b949e; }
+        .arrow-icon { transition: transform 0.2s; font-size: 10px; }
     </style>
 </head>
 <body>
@@ -193,26 +373,130 @@
     <div id="sidebar">
         <h2>PTInteractive</h2>
         
+        <div id="ui-search-block" class="search-container">
+            <input type="text" id="airportSearch" class="search-bar" placeholder="Search targets name or ICAO code..." oninput="handleSearch()">
+        </div>
+
         <div class="section-header" onclick="toggleDrawer('directory-drawer', this)">
-            <span>Airports</span>
+            <span>Airports Directory</span>
             <span class="arrow-icon" style="transform: rotate(180deg);">▼</span>
         </div>
         <div id="directory-drawer" class="drawer-wrapper open"></div>
 
-        <div class="section-header" onclick="toggleDrawer('changelog-drawer', this)">
-            <span>Update log</span>
+        <div class="section-header" onclick="toggleDrawer('planner-drawer', this)">
+            <span>Flight Planner Engine</span>
             <span class="arrow-icon">▼</span>
         </div>
-        <div id="changelog-drawer" class="drawer-wrapper">
-            <div class="changelog-content">
-                <div class="version-tag">version 1.0 beta (23/06/2026)</div>
-                <ul>
-                    <li>Released the game</li>
-                    <li>Added 23 airports and locations to the map</li>
-                    <li>Added zooming and panning with your mouse</li>
-                    <li>Added symbols/emojis for airport pins</li>
-                    <li>Made the sidebar lists open and close smoothly</li>
-                </ul>
+        <div id="planner-drawer" class="drawer-wrapper">
+            <div class="fp-container">
+                <div id="planner-warning" class="planner-warning">⚠️ SYSTEM NOTICE: Restricted military operational airspace route warning mapped from commercial point.</div>
+                <div id="flight-plan-list"></div>
+            </div>
+        </div>
+
+        <div id="ui-planned-block" class="section-header" onclick="toggleDrawer('planned-drawer', this)">
+            <span>Planned Updates</span>
+            <span class="arrow-icon">▼</span>
+        </div>
+        <div id="planned-drawer" class="drawer-wrapper">
+            <ul class="planned-list">
+                <li>ATC24 Integration (probably never)</li>
+                <li>Plane database</li>
+                <li>Update detector</li>
+                <li>A tracker ingame (probably never)</li>
+                <li>Inprogram updater</li>
+                <li>Multiplayer (probably never)</li>
+                <li>Mobile version (probably never)</li>
+                <li>Discord server integration</li>
+                <li>Roblox integration (probably never)</li>
+                <li>Changing the map to the modern one</li>
+                <li>Graphical updates</li>
+            </ul>
+        </div>
+
+        <div class="section-header" onclick="toggleDrawer('settings-drawer', this)">
+            <span>System Settings</span>
+            <span class="arrow-icon">▼</span>
+        </div>
+        <div id="settings-drawer" class="drawer-wrapper">
+            
+            <div class="settings-category-title">Graphics Category</div>
+            <div class="settings-grid">
+                <div class="settings-row">
+                    <label>Map Quality</label>
+                    <select id="setting-res" class="settings-select" onchange="updateGraphicsSettings()">
+                        <option value="1">Standard (1x)</option>
+                        <option value="1.5">High Res (1.5x)</option>
+                        <option value="2">Ultra Output (2x)</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label>Render Time</label>
+                    <select id="setting-render" class="settings-select" onchange="updateGraphicsSettings()">
+                        <option value="dynamic">Dynamic (RAF)</option>
+                        <option value="throttled">Throttled (30 FPS)</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label>Map Size Scale</label>
+                    <select id="setting-map-size" class="settings-select" onchange="updateGraphicsSettings()">
+                        <option value="1">Default Size (100%)</option>
+                        <option value="0.75">Compact Size (75%)</option>
+                        <option value="1.25">Expanded Size (125%)</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label class="settings-checkbox-label">
+                        <span>Engine Optimization</span>
+                        <input type="checkbox" id="setting-optimize" checked onchange="updateGraphicsSettings()">
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-category-title">UI Category</div>
+            <div class="settings-grid">
+                <div class="settings-row">
+                    <label>UI Scale Profile</label>
+                    <select id="setting-ui-scale" class="settings-select" onchange="updateUISettings()">
+                        <option value="medium">Standard (Default)</option>
+                        <option value="small">Compact UI</option>
+                        <option value="large">Large Text Profile</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label>Interface Theme</label>
+                    <select class="settings-select" onchange="changeTheme(this.value)">
+                        <option value="dark">Dark Theme</option>
+                        <option value="light">Light Theme</option>
+                        <option value="blue">Blue Tactical</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label>Display Layout</label>
+                    <select id="setting-loc-format" class="settings-select" onchange="updateUISettings()">
+                        <option value="both">Show Code & Name</option>
+                        <option value="name">Show Name Only</option>
+                        <option value="code">Show Code Only</option>
+                    </select>
+                </div>
+                <div class="settings-row">
+                    <label class="settings-checkbox-label">
+                        <span>Hide Search Module</span>
+                        <input type="checkbox" id="setting-hide-search" onchange="updateUISettings()">
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <label class="settings-checkbox-label">
+                        <span>Hide Planned Block</span>
+                        <input type="checkbox" id="setting-hide-planned" onchange="updateUISettings()">
+                    </label>
+                </div>
+                <div class="settings-row">
+                    <label class="settings-checkbox-label">
+                        <span>Mute Flight Warnings</span>
+                        <input type="checkbox" id="setting-mute-warnings" onchange="updateUISettings()">
+                    </label>
+                </div>
             </div>
         </div>
 
@@ -232,6 +516,33 @@
     <div id="map-container">
         <button id="exit-fullscreen-btn" onclick="exitFullscreenMode(event)">Exit Fullscreen</button>
         <canvas id="mapCanvas"></canvas>
+        
+        <button id="changelog-popup-btn" onclick="toggleChangelogWindow(event)">View Update Log</button>
+        <div id="changelog-window">
+            <div class="changelog-title-bar">
+                <span>System Update Log</span>
+                <span style="cursor:pointer;" onclick="toggleChangelogWindow(event)">✕</span>
+            </div>
+            <div style="font-size: 11px; line-height: 1.4; max-height: 220px; overflow-y: auto;">
+                <div style="color:var(--accent-color); font-weight:bold; font-family:monospace; margin-bottom:4px;">version 1.0 (Current)</div>
+                <ul style="margin: 0 0 10px 0; padding-left: 14px; opacity: 0.9; list-style-type: circle;">
+                    <li>Upgraded workspace to full interactive release configuration</li>
+                    <li>Integrated real-time input target search subsystem</li>
+                    <li>Added multi-destination Flight Planner with routing mechanics</li>
+                    <li>Added customizable Systems Configuration matrix (Graphics & UI channels)</li>
+                    <li>Integrated high-performance scaling options for map dimensions</li>
+                    <li>Added Planned Updates tracker module directly to primary interface</li>
+                </ul>
+                <div style="color:var(--accent-color); font-weight:bold; font-family:monospace; margin-bottom:4px;">version 1.0 beta (23/06/2026)</div>
+                <ul style="margin: 0; padding-left: 14px; opacity: 0.6; list-style-type: circle;">
+                    <li>Released the base game map rendering engines</li>
+                    <li>Added 23 airport assets and tracking parameters</li>
+                    <li>Added mouse linear smooth panning translation and scroll variables</li>
+                    <li>Integrated tracking node base emoji symbology markers</li>
+                    <li>Enabled responsive sidebar layout drawers</li>
+                </ul>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -240,58 +551,65 @@
         const dirDrawer = document.getElementById('directory-drawer');
         const mapContainer = document.getElementById('map-container');
         const exitBtn = document.getElementById('exit-fullscreen-btn');
+        const changelogWin = document.getElementById('changelog-window');
 
+        // Core Facility Matrix
         const database = [
             {
                 category: "International Airports",
                 icon: "✈️",
+                isMilitary: false,
                 items: [
-                    { name: "Greater Rockford Airport", x: 546, y: 645 },
-                    { name: "Tokyo International Airport", x: 497, y: 142 },
-                    { name: "Larnaca Airport", x: 784, y: 759 },
-                    { name: "Izolirani Airport", x: 1005, y: 483 },
-                    { name: "Perth Airport", x: 751, y: 255 }
+                    { name: "Greater Rockford Airport", code: "IRFD", x: 546, y: 645 },
+                    { name: "Tokyo International Airport", code: "ITKO", x: 497, y: 142 },
+                    { name: "Larnaca Airport", code: "ILAR", x: 784, y: 759 },
+                    { name: "Izolirani Airport", code: "IZOL", x: 1005, y: 483 },
+                    { name: "Perth Airport", code: "IPPH", x: 751, y: 255 }
                 ]
             },
             {
                 category: "Secondary Airports",
                 icon: "🛫",
+                isMilitary: false,
                 items: [
-                    { name: "Grindavik Airport", x: 165, y: 422 },
-                    { name: "Mellor Airport", x: 387, y: 591 },
-                    { name: "Sauthemptona Airport", x: 137, y: 711 },
-                    { name: "Paphos Airport", x: 878, y: 774 },
-                    { name: "Al Najaf Airport", x: 1018, y: 454 },
-                    { name: "Lukla Airport", x: 795, y: 295 },
-                    { name: "Saba Airport", x: 536, y: 23 },
-                    { name: "Saint Barthelemy Airport", x: 637, y: 407 }
+                    { name: "Grindavik Airport", code: "IGRV", x: 165, y: 422 },
+                    { name: "Mellor Airport", code: "IMLR", x: 387, y: 591 },
+                    { name: "Sauthemptona Airport", code: "ISAU", x: 137, y: 711 },
+                    { name: "Paphos Airport", code: "IPAP", x: 878, y: 774 },
+                    { name: "Al Najaf Airport", code: "IJAF", x: 1018, y: 454 },
+                    { name: "Lukla Airport", code: "ILKL", x: 795, y: 295 },
+                    { name: "Saba Airport", code: "IDCS", x: 536, y: 23 },
+                    { name: "Saint Barthelemy Airport", code: "IBTH", x: 637, y: 407 }
                 ]
             },
             {
                 category: "Airfields",
                 icon: "🛩️",
+                isMilitary: false,
                 items: [
-                    { name: "Boltic Airfield", x: 468, y: 620 },
-                    { name: "Skopelos Airfield", x: 820, y: 577 },
-                    { name: "Henstridge Airfield", x: 741, y: 841 }
+                    { name: "Boltic Airfield", code: "IBLT", x: 468, y: 620 },
+                    { name: "Skopelos Airfield", code: "ISKP", x: 820, y: 577 },
+                    { name: "Henstridge Airfield", code: "IHEN", x: 741, y: 841 }
                 ]
             },
             {
                 category: "Airbases / Carriers",
                 icon: "🚀", 
+                isMilitary: true,
                 items: [
-                    { name: "HMS Carrier", x: 558, y: 602 },
-                    { name: "USS Carrier", x: 430, y: 305 },
-                    { name: "RAF Scampton", x: 923, y: 403 },
-                    { name: "McConnell Airbase", x: 798, y: 837 },
-                    { name: "Airbase Garry", x: 419, y: 680 }
+                    { name: "HMS Carrier", code: "HMSC", x: 558, y: 602 },
+                    { name: "USS Carrier", code: "USSC", x: 430, y: 305 },
+                    { name: "RAF Scampton", code: "ISCM", x: 923, y: 403 },
+                    { name: "McConnell Airbase", code: "IIAB", x: 798, y: 837 },
+                    { name: "Airbase Garry", code: "IGAR", x: 419, y: 680 }
                 ]
             },
             {
                 category: "Other",
                 icon: "❓",
+                isMilitary: false,
                 items: [
-                    { name: "Oil Rig", x: 197, y: 594 }
+                    { name: "Oil Rig", code: "ORIG", x: 197, y: 594 }
                 ]
             }
         ];
@@ -299,13 +617,14 @@
         const allAirports = [];
         database.forEach(cat => {
             cat.items.forEach(item => {
-                allAirports.push({ ...item, icon: cat.icon });
+                allAirports.push({ ...item, icon: cat.icon, isMilitary: cat.isMilitary });
             });
         });
 
         const mapImg = new Image();
         mapImg.src = 'mymap.png'; 
 
+        // Camera Tracking Engine Variables
         let cameraOffset = { x: 0, y: 0 };
         let cameraZoom = 1;
         let MAX_ZOOM = 8;
@@ -313,60 +632,252 @@
         let SCROLL_SENSITIVITY = 0.0015;
         let isDragging = false;
         let dragStart = { x: 0, y: 0 };
-        let dragDistance = 0; // Tracks drag threshold to separate pans from simple clicks
+        let dragDistance = 0;
         
-        let waypoints = [];
+        // Cinematic Zoom System Variables
+        let targetZoom = 1;
+        let targetOffset = { x: 0, y: 0 };
+        let isAnimating = false;
 
-        database.forEach(cat => {
-            const group = document.createElement('div');
-            group.style.borderBottom = '1px solid #21262d';
-            
-            const header = document.createElement('div');
-            header.className = 'category-subheader';
-            header.innerHTML = `<span>${cat.icon}</span> <span>${cat.category}</span>`;
-            group.appendChild(header);
+        // Configurable Structural States
+        let resolutionScale = 1;
+        let mapSizeScale = 1; 
+        let renderThrottleActive = false;
+        let optimizationChecked = true;
+        
+        let locationDisplayFormat = "both"; 
+        let muteWarningsChecked = false;
 
-            cat.items.forEach(ap => {
-                const div = document.createElement('div');
-                div.className = 'airport-item';
-                div.innerHTML = `<span>${cat.icon}</span> <span>${ap.name}</span>`;
-                div.onclick = () => selectAndCenterAirport(ap);
-                group.appendChild(div);
+        let flightPlanRoute = [];
+
+        function rebuildDirectoryUI(filterText = "") {
+            dirDrawer.innerHTML = "";
+            const lowerFilter = filterText.toLowerCase();
+
+            database.forEach(cat => {
+                const matchedItems = cat.items.filter(ap => 
+                    ap.name.toLowerCase().includes(lowerFilter) || 
+                    ap.code.toLowerCase().includes(lowerFilter)
+                );
+
+                if (matchedItems.length === 0) return;
+
+                const group = document.createElement('div');
+                group.style.borderBottom = '1px solid var(--border-color)';
+                
+                const header = document.createElement('div');
+                header.className = 'category-subheader';
+                header.innerHTML = `<span>${cat.icon}</span> <span>${cat.category}</span>`;
+                group.appendChild(header);
+
+                matchedItems.forEach(ap => {
+                    const div = document.createElement('div');
+                    div.className = 'airport-item';
+                    
+                    // Formatting configurations logic applied
+                    let formattedLabel = "";
+                    if (locationDisplayFormat === "name") formattedLabel = ap.name;
+                    else if (locationDisplayFormat === "code") formattedLabel = `[${ap.code}]`;
+                    else formattedLabel = `[${ap.code}] ${ap.name}`;
+
+                    div.innerHTML = `
+                        <span class="ap-click-target">${cat.icon} ${formattedLabel}</span>
+                        <button class="add-wp-btn" onclick="addToFlightPlan('${ap.code}'); event.stopPropagation();">+ Plan</button>
+                    `;
+                    
+                    // Route selector assignments
+                    div.querySelector('.ap-click-target').onclick = (e) => {
+                        e.stopPropagation();
+                        triggerSmoothPanZoom(ap.x * mapSizeScale, ap.y * mapSizeScale, 2.5);
+                    };
+                    div.onclick = () => triggerSmoothPanZoom(ap.x * mapSizeScale, ap.y * mapSizeScale, 2.5);
+                    
+                    group.appendChild(div);
+                });
+                dirDrawer.appendChild(group);
             });
-            dirDrawer.appendChild(group);
-        });
+        }
 
-        // Toggles independently without closing other open drawers
-        function toggleDrawer(id, headerEl) {
-            const drawer = document.getElementById(id);
-            const arrow = headerEl.querySelector('.arrow-icon');
-            if (drawer.classList.contains('open')) {
-                drawer.classList.remove('open');
-                arrow.style.transform = 'rotate(0deg)';
-            } else {
-                drawer.classList.add('open');
-                arrow.style.transform = 'rotate(180deg)';
+        function handleSearch() {
+            const txt = document.getElementById('airportSearch').value;
+            rebuildDirectoryUI(txt);
+            if(txt.length > 0) {
+                dirDrawer.classList.add('open');
             }
         }
 
+        function changeTheme(themeName) {
+            document.body.setAttribute('data-theme', themeName);
+        }
+
+        // Graphics Category Operations Handler
+        function updateGraphicsSettings() {
+            resolutionScale = parseFloat(document.getElementById('setting-res').value);
+            renderThrottleActive = (document.getElementById('setting-render').value === "throttled");
+            optimizationChecked = document.getElementById('setting-optimize').checked;
+            
+            // Map Size modification algorithm
+            const oldSizeScale = mapSizeScale;
+            mapSizeScale = parseFloat(document.getElementById('setting-map-size').value);
+            
+            // Realign map tracking metrics instantly during scale resizing actions
+            if (oldSizeScale !== mapSizeScale) {
+                rebuildDirectoryUI(document.getElementById('airportSearch').value);
+            }
+
+            resizeCanvas();
+        }
+
+        // UI Category Operations Handler
+        function updateUISettings() {
+            // UI Scale Processing
+            const uiScale = document.getElementById('setting-ui-scale').value;
+            const sidebar = document.getElementById('sidebar');
+            if (uiScale === "small") {
+                sidebar.style.width = "270px";
+                sidebar.style.fontSize = "11px";
+            } else if (uiScale === "large") {
+                sidebar.style.width = "360px";
+                sidebar.style.fontSize = "14px";
+            } else {
+                sidebar.style.width = "310px";
+                sidebar.style.fontSize = "";
+            }
+
+            // Sub-module toggles
+            document.getElementById('ui-search-block').style.display = document.getElementById('setting-hide-search').checked ? 'none' : 'block';
+            document.getElementById('ui-planned-block').style.display = document.getElementById('setting-hide-planned').checked ? 'none' : 'block';
+            if(document.getElementById('setting-hide-planned').checked) {
+                document.getElementById('planned-drawer').classList.remove('open');
+            }
+
+            // Format profiles configuration settings
+            locationDisplayFormat = document.getElementById('setting-loc-format').value;
+            muteWarningsChecked = document.getElementById('setting-mute-warnings').checked;
+            if (muteWarningsChecked) {
+                document.getElementById('planner-warning').style.display = 'none';
+            }
+
+            rebuildDirectoryUI(document.getElementById('airportSearch').value);
+            updateFlightPlannerUI();
+            resizeCanvas();
+        }
+
+        // Cinematic Zoom Animation Engine Loop
+        function lerpCamera() {
+            if (!isAnimating) return;
+
+            const lerpFactor = optimizationChecked ? 0.09 : 0.04; 
+            cameraZoom += (targetZoom - cameraZoom) * lerpFactor;
+            cameraOffset.x += (targetOffset.x - cameraOffset.x) * lerpFactor;
+            cameraOffset.y += (targetOffset.y - cameraOffset.y) * lerpFactor;
+
+            draw();
+
+            if (Math.abs(cameraZoom - targetZoom) < 0.005 &&
+                Math.abs(cameraOffset.x - targetOffset.x) < 0.5 &&
+                Math.abs(cameraOffset.y - targetOffset.y) < 0.5) {
+                cameraZoom = targetZoom;
+                cameraOffset.x = targetOffset.x;
+                cameraOffset.y = targetOffset.y;
+                isAnimating = false;
+                draw();
+            } else {
+                if (renderThrottleActive) {
+                    setTimeout(() => { requestAnimationFrame(lerpCamera); }, 33); // Throttled lock execution
+                } else {
+                    requestAnimationFrame(lerpCamera);
+                }
+            }
+        }
+
+        function triggerSmoothPanZoom(worldX, worldY, zoomLevel) {
+            targetZoom = zoomLevel;
+            const sidebarWidth = document.fullscreenElement ? 0 : parseFloat(getComputedStyle(document.getElementById('sidebar')).width);
+            targetOffset.x = ((window.innerWidth - sidebarWidth) * resolutionScale / 2) - (worldX * targetZoom);
+            targetOffset.y = (window.innerHeight * resolutionScale / 2) - (worldY * targetZoom);
+            
+            if (!isAnimating) {
+                isAnimating = true;
+                requestAnimationFrame(lerpCamera);
+            }
+        }
+
+        // Flight Planner Functional Processors
+        function addToFlightPlan(code) {
+            const ap = allAirports.find(item => item.code === code);
+            if (!ap) return;
+
+            if (flightPlanRoute.length > 0 && !muteWarningsChecked) {
+                const lastNode = flightPlanRoute[flightPlanRoute.length - 1];
+                if (!lastNode.isMilitary && ap.isMilitary) {
+                    document.getElementById('planner-warning').style.display = 'block';
+                }
+            }
+
+            flightPlanRoute.push(ap);
+            updateFlightPlannerUI();
+            draw();
+        }
+
+        function removeFromFlightPlan(index) {
+            flightPlanRoute.splice(index, 1);
+            if (flightPlanRoute.length === 0 || !flightPlanRoute.some((ap, i) => i > 0 && ap.isMilitary && !flightPlanRoute[i-1].isMilitary)) {
+                document.getElementById('planner-warning').style.display = 'none';
+            }
+            updateFlightPlannerUI();
+            draw();
+        }
+
+        function updateFlightPlannerUI() {
+            const container = document.getElementById('flight-plan-list');
+            container.innerHTML = "";
+
+            if(flightPlanRoute.length === 0) {
+                container.innerHTML = "<div style='font-size:11px; opacity:0.5; padding:5px;'>No destinations active.</div>";
+                return;
+            }
+
+            flightPlanRoute.forEach((ap, idx) => {
+                const el = document.createElement('div');
+                el.className = 'fp-item';
+                
+                let labelStr = "";
+                if (locationDisplayFormat === "name") labelStr = ap.name;
+                else if (locationDisplayFormat === "code") labelStr = `[${ap.code}]`;
+                else labelStr = `[${ap.code}] ${ap.name}`;
+
+                el.innerHTML = `
+                    <span><b>${idx + 1}.</b> ${labelStr}</span>
+                    <span class="fp-remove" onclick="removeFromFlightPlan(${idx})">✕</span>
+                `;
+                container.appendChild(el);
+            });
+        }
+
         mapImg.onload = function() {
-            const imgW = mapImg.naturalWidth || 2000;
-            const imgH = mapImg.naturalHeight || 2000;
+            resizeCanvas();
+            const imgW = (mapImg.naturalWidth || 2000) * mapSizeScale;
+            const imgH = (mapImg.naturalHeight || 2000) * mapSizeScale;
             cameraOffset.x = (canvas.width - imgW) / 2;
             cameraOffset.y = (canvas.height - imgH) / 2;
+            targetOffset.x = cameraOffset.x;
+            targetOffset.y = cameraOffset.y;
             draw();
         };
 
         function resizeCanvas() {
-            const sidebarWidth = document.fullscreenElement ? 0 : 290;
-            canvas.width = window.innerWidth - sidebarWidth; 
-            canvas.height = window.innerHeight;
+            const sidebarWidth = document.fullscreenElement ? 0 : parseFloat(getComputedStyle(document.getElementById('sidebar')).width);
+            canvas.width = (window.innerWidth - sidebarWidth) * resolutionScale; 
+            canvas.height = window.innerHeight * resolutionScale;
+            canvas.style.width = (window.innerWidth - sidebarWidth) + "px";
+            canvas.style.height = window.innerHeight + "px";
             draw();
         }
 
         function clampOffsets() {
-            const imgW = mapImg.naturalWidth || 2000;
-            const imgH = mapImg.naturalHeight || 2000;
+            const imgW = (mapImg.naturalWidth || 2000) * mapSizeScale;
+            const imgH = (mapImg.naturalHeight || 2000) * mapSizeScale;
             const currentMapWidth = imgW * cameraZoom;
             const currentMapHeight = imgH * cameraZoom;
             const keepVisiblePadding = 150; 
@@ -382,130 +893,155 @@
             ctx.clearRect(0, 0, canvas.width, canvas.height); 
             ctx.save();
             
-            ctx.translate(cameraOffset.x, cameraOffset.y);
+            // Resizing transforms applied smoothly
+            ctx.scale(resolutionScale, resolutionScale);
+            ctx.translate(cameraOffset.x / resolutionScale, cameraOffset.y / resolutionScale);
             ctx.scale(cameraZoom, cameraZoom);
 
+            // Scaled background image map drawing logic
             if (mapImg.complete && mapImg.naturalWidth > 0) {
-                ctx.drawImage(mapImg, 0, 0);
+                ctx.drawImage(mapImg, 0, 0, mapImg.naturalWidth * mapSizeScale, mapImg.naturalHeight * mapSizeScale);
             } else {
                 ctx.fillStyle = "rgba(255,255,255,0.03)";
-                ctx.fillRect(0,0, 1500, 1500);
-                ctx.fillStyle = "#8b949e";
-                ctx.font = "13px monospace";
-                ctx.fillText("[Workspace Active - Awaiting 'mymap.png']", 30, 60);
+                ctx.fillRect(0,0, 2000, 2000);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "12px monospace";
+                ctx.fillText("[System Map Active - Awaiting File structure 'mymap.png']", 30, 60);
             }
 
+            // Draw Connection Trails (Dynamic Map Readjustment applied)
+            if (flightPlanRoute.length > 1) {
+                ctx.beginPath();
+                ctx.moveTo(flightPlanRoute[0].x * mapSizeScale, flightPlanRoute[0].y * mapSizeScale);
+                for (let i = 1; i < flightPlanRoute.length; i++) {
+                    ctx.lineTo(flightPlanRoute[i].x * mapSizeScale, flightPlanRoute[i].y * mapSizeScale);
+                }
+                ctx.strokeStyle = '#3399ff';
+                ctx.lineWidth = 3 / cameraZoom;
+                ctx.setLineDash([6 / cameraZoom, 4 / cameraZoom]); 
+                ctx.stroke();
+                ctx.setLineDash([]); 
+            }
+
+            // Draw Node Positions with automated geographic repositioning parameters
             allAirports.forEach(ap => {
+                const adjustedX = ap.x * mapSizeScale;
+                const adjustedY = ap.y * mapSizeScale;
+
                 let symbolSize = Math.max(14 / cameraZoom, 11);
                 if (symbolSize > 24) symbolSize = 24; 
 
                 ctx.beginPath();
-                ctx.arc(ap.x, ap.y, (symbolSize * 0.8), 0, 2 * Math.PI);
-                ctx.fillStyle = "rgba(13, 17, 23, 0.75)";
+                ctx.arc(adjustedX, adjustedY, (symbolSize * 0.8), 0, 2 * Math.PI);
+                ctx.fillStyle = "rgba(0, 0, 0, 0.85)";
                 ctx.strokeStyle = '#58a6ff';
-                ctx.lineWidth = 1.5 / cameraZoom;
+                ctx.lineWidth = 2 / cameraZoom;
                 ctx.fill();
                 ctx.stroke();
 
                 ctx.font = `${symbolSize}px sans-serif`;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillText(ap.icon, ap.x, ap.y);
+                ctx.fillText(ap.icon, adjustedX, adjustedY);
             });
 
-            waypoints.forEach(wp => {
-                let targetSize = Math.max(18 / cameraZoom, 14);
-                ctx.font = `${targetSize}px sans-serif`;
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText("🎯", wp.x, wp.y);
-            });
+            // Draw Waypoints Plotted Markers
+            if (flightPlanRoute.length > 0) {
+                flightPlanRoute.forEach((wp, index) => {
+                    let targetSize = Math.max(20 / cameraZoom, 15);
+                    ctx.font = `${targetSize}px sans-serif`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(index === flightPlanRoute.length - 1 ? "🎯" : "📍", wp.x * mapSizeScale, wp.y * mapSizeScale);
+                });
+            }
 
             ctx.restore();
         }
 
-        function selectAndCenterAirport(ap) {
-            cameraZoom = 2.5; 
-            cameraOffset.x = (canvas.width / 2) - (ap.x * cameraZoom);
-            cameraOffset.y = (canvas.height / 2) - (ap.y * cameraZoom);
-
-            waypoints = [{ x: ap.x, y: ap.y }];
-            draw();
-        }
-
         function screenToWorld(screenX, screenY) {
             return {
-                x: (screenX - cameraOffset.x) / cameraZoom,
-                y: (screenY - cameraOffset.y) / cameraZoom
+                x: ((screenX - (cameraOffset.x / resolutionScale)) / cameraZoom) / mapSizeScale,
+                y: ((screenY - (cameraOffset.y / resolutionScale)) / cameraZoom) / mapSizeScale
             };
         }
 
+        function toggleDrawer(id, headerEl) {
+            const drawer = document.getElementById(id);
+            const arrow = headerEl.querySelector('.arrow-icon');
+            if (drawer.classList.contains('open')) {
+                drawer.classList.remove('open');
+                arrow.style.transform = 'rotate(0deg)';
+            } else {
+                drawer.classList.add('open');
+                arrow.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        function toggleChangelogWindow(e) {
+            e.stopPropagation();
+            changelogWin.style.display = changelogWin.style.display === 'block' ? 'none' : 'block';
+        }
+
         canvas.addEventListener('mousedown', (e) => {
+            isAnimating = false; 
             isDragging = true;
             dragDistance = 0;
-            const sidebarWidth = document.fullscreenElement ? 0 : 290;
-            dragStart.x = e.clientX - sidebarWidth - cameraOffset.x;
-            dragStart.y = e.clientY - cameraOffset.y;
+            const sidebarWidth = document.fullscreenElement ? 0 : parseFloat(getComputedStyle(document.getElementById('sidebar')).width);
+            dragStart.x = e.clientX - sidebarWidth - (cameraOffset.x / resolutionScale);
+            dragStart.y = e.clientY - (cameraOffset.y / resolutionScale);
         });
 
         canvas.addEventListener('mousemove', (e) => {
-            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            const sidebarWidth = document.fullscreenElement ? 0 : parseFloat(getComputedStyle(document.getElementById('sidebar')).width);
             const screenX = e.clientX - sidebarWidth;
             const screenY = e.clientY;
 
             if (isDragging) {
-                cameraOffset.x = screenX - dragStart.x;
-                cameraOffset.y = screenY - dragStart.y;
+                cameraOffset.x = (screenX - dragStart.x) * resolutionScale;
+                cameraOffset.y = (screenY - dragStart.y) * resolutionScale;
                 dragDistance += Math.abs(e.movementX) + Math.abs(e.movementY);
                 clampOffsets();
-                dragStart.x = screenX - cameraOffset.x;
-                dragStart.y = screenY - cameraOffset.y;
+                dragStart.x = screenX - (cameraOffset.x / resolutionScale);
+                dragStart.y = screenY - (cameraOffset.y / resolutionScale);
                 draw();
             }
         });
 
         window.addEventListener('mouseup', () => { isDragging = false; });
 
-        // Handles node clicks and automatic fullscreen mode transitions
         canvas.addEventListener('click', (e) => {
-            // If the user was just dragging/panning the map, don't trigger click events
             if (dragDistance > 6) return;
 
-            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            const sidebarWidth = document.fullscreenElement ? 0 : parseFloat(getComputedStyle(document.getElementById('sidebar')).width);
             const screenX = e.clientX - sidebarWidth;
             const screenY = e.clientY;
             const worldCoords = screenToWorld(screenX, screenY);
 
-            // Check if user clicked an airport pin node
+            let clickedPin = false;
             for(let i=0; i < allAirports.length; i++) {
                 let dist = Math.hypot(worldCoords.x - allAirports[i].x, worldCoords.y - allAirports[i].y);
-                if(dist < 18 / cameraZoom) { 
-                    waypoints = [{ x: allAirports[i].x, y: allAirports[i].y }];
-                    draw();
+                if(dist < 20 / cameraZoom) { 
+                    addToFlightPlan(allAirports[i].code);
+                    clickedPin = true;
                     break;
                 }
             }
 
-            // Go fullscreen automatically if not active already
-            if (!document.fullscreenElement) {
+            if (!clickedPin && !document.fullscreenElement) {
                 mapContainer.requestFullscreen().catch(err => {
                     console.log("Error handling fullscreen activation:", err);
                 });
             }
         });
 
-        // Monitors fullscreen change status alerts to scale views dynamically
         document.addEventListener('fullscreenchange', () => {
-            if (document.fullscreenElement) {
-                exitBtn.style.display = 'block';
-            } else {
-                exitBtn.style.display = 'none';
-            }
+            exitBtn.style.display = document.fullscreenElement ? 'block' : 'none';
             resizeCanvas();
         });
 
         function exitFullscreenMode(e) {
-            e.stopPropagation(); // Prevents re-triggering fullscreen loop from immediate canvas background click
+            e.stopPropagation();
             if (document.fullscreenElement) {
                 document.exitFullscreen();
             }
@@ -513,7 +1049,8 @@
 
         canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
-            const sidebarWidth = document.fullscreenElement ? 0 : 290;
+            isAnimating = false; 
+            const sidebarWidth = document.fullscreenElement ? 0 : parseFloat(getComputedStyle(document.getElementById('sidebar')).width);
             const screenX = e.clientX - sidebarWidth;
             const screenY = e.clientY;
             
@@ -521,14 +1058,17 @@
             const zoomFactor = 1 - e.deltaY * SCROLL_SENSITIVITY;
             
             cameraZoom = Math.min(Math.max(cameraZoom * zoomFactor, MIN_ZOOM), MAX_ZOOM);
-            cameraOffset.x = screenX - worldTarget.x * cameraZoom;
-            cameraOffset.y = screenY - worldTarget.y * cameraZoom;
+            cameraOffset.x = (screenX - worldTarget.x * cameraZoom * mapSizeScale) * resolutionScale;
+            cameraOffset.y = (screenY - worldTarget.y * cameraZoom * mapSizeScale) * resolutionScale;
             
             draw();
         }, { passive: false });
 
         window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        
+        // Finalize setup initialization
+        rebuildDirectoryUI();
+        updateFlightPlannerUI();
     </script>
 </body>
 </html>
